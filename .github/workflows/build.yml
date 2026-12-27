@@ -4,25 +4,9 @@ jobs:
   build:
     runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v4
-      - name: Unzip
-        run: unzip -o ./*.zip -x '.github/*'
-      - name: Rust
-        run: |
-          rustup target add aarch64-apple-ios
-          cargo test --manifest-path core/Cargo.toml
-          IPHONEOS_DEPLOYMENT_TARGET=17.0 cargo build --manifest-path core/Cargo.toml --release --target aarch64-apple-ios
-      - name: Xcode
-        run: |
-          brew install xcodegen
-          cd app
-          xcodegen generate
-          xcodebuild -project Browser.xcodeproj -scheme Browser -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-      - name: IPA
-        run: |
-          mkdir Payload
-          cp -R app/build/Build/Products/Release-iphoneos/Browser.app Payload/
-          zip -r Browser.ipa Payload
+      - uses: actions/checkout@v5
+      - run: unzip -o ./*.zip -x '.github/*'
+      - run: bash build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: Browser-ipa
